@@ -1,0 +1,26 @@
+# Semester end practical, 2-credit courses (BSc IT / DS 2026 syllabus).
+# verify: exact instruction wording and whether a choice of programs is given.
+id: see-practical-30
+title: Semester End Practical Examination
+max-marks: 30
+duration: 2 hrs
+instructions:
+  - Ensure that the proper question paper is given to you.
+  - All questions are compulsory.
+  - Figures to the right indicate full marks.
+sections:
+  - label: Q.1
+    heading: Write and execute the following program
+    module: 1
+    questions: 1
+    marks-each: 13
+  - label: Q.2
+    heading: Write and execute the following program
+    module: 2
+    questions: 1
+    marks-each: 12
+  - label: Q.3
+    heading: Journal and viva
+    module: null        # not drawn from the bank
+    questions: 1
+    marks-each: 5

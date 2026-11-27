@@ -1,0 +1,22 @@
+id: see-theory-30
+title: Semester End Examination
+max-marks: 30
+duration: 1 hr
+instructions:
+  - Ensure that the proper question paper is given to you.
+  - All questions are compulsory.
+  - Figures to the right indicate full marks.
+  - Draw neat diagrams wherever necessary.
+sections:
+  - label: Q.1
+    heading: Attempt any THREE (out of 6)
+    module: 1
+    questions: 6
+    marks-each: 5
+  - label: Q.2
+    heading: Attempt any THREE (out of 6)
+    module: 2
+    questions: 6
+    marks-each: 5
+balance:
+  higher-order-min: 2   # per section: at least 2 questions at Apply or above

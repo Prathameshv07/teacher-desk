@@ -1,0 +1,22 @@
+# --- Safety net: this repo is code only. Data lives in teacher-desk-data (private). ---
+teacher-desk-data/
+**/bank/
+*.csv
+*.xlsx
+*.xls
+lesson-plan.md
+course.md
+logbook*
+attendance*
+marks*
+
+# Generated documents
+*.docx
+*.pdf
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
