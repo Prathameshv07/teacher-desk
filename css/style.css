@@ -227,3 +227,6 @@ table.att td.left { text-align: left; white-space: normal; }
   .sum-title { font-size: 11pt; margin: 2mm 0; }
   .sum-def { font-size: 10pt; font-weight: 700; margin: 0 0 2mm; }
 }
+
+.boot-fail { background: #fff4e5; border-bottom: 1px solid #e0b46a; padding: 0.8rem 1rem; margin: 0 -1rem 1rem; }
+.boot-fail p { margin: 0 0 0.5rem; }
