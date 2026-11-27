@@ -8,15 +8,24 @@ It is a **static web page**. No server, no login, no AI calls. Open it in the br
 
 **This repo holds code only. It never holds data.**
 
-Question banks, lesson plans, logbooks, attendance and marks live in the separate **private** `teacher-desk-data` repo / folder. The page reads that folder in your browser; nothing is uploaded anywhere. The `.gitignore` here blocks data files as a safety net — don't work around it.
+Lesson plans, logbooks, attendance, marks and the paper usage log live in the separate **private** `teacher-desk-data` repo. The `.gitignore` here blocks data files as a safety net; don't work around it.
+
+## How the page reaches your private data
+
+- **Token login (any device):** a fine-grained GitHub token, scoped only to `teacher-desk-data` with *Contents: Read and write*, is stored on the device **encrypted with your passphrase** (PBKDF2-SHA256 + AES-GCM). Daily use: type the passphrase.
+- The page talks only to `api.github.com`. Every save is a commit in the private repo.
+- **Safeguards:** no outside scripts and a strict Content-Security-Policy; auto-lock after 15 minutes idle plus a Lock button; the token never appears in URLs, logs or messages; no analytics; a warning before the token expires.
+- **Lost device:** delete the token at https://github.com/settings/personal-access-tokens.
+- Folder picker (PC, offline): planned, alongside the paper generator.
 
 ## Modules
 
 | # | Module | Status |
 |---|---|---|
-| 1 | Lesson plan | planned |
-| 2 | Logbook | planned (next) |
-| 3 | Question papers + answer keys | planned |
+| – | Token login | done |
+| 1 | Lesson plan | waiting for college format |
+| 2 | Logbook | waiting for college format |
+| 3 | Question papers + answer keys (from the notes) | next |
 | 4 | Attendance and marks summary | later (spreadsheet first) |
 | 5 | CO attainment and course file | later |
 
@@ -25,7 +34,11 @@ Question banks, lesson plans, logbooks, attendance and marks live in the separat
 ```
 index.html        the app shell
 css/style.css     styles
-js/app.js         app logic
+js/app.js         entry: tabs + access
+js/config.js      fixed settings (no secrets)
+js/vault.js       encrypted token storage, unlock, auto-lock
+js/github.js      minimal client for the private data repo
+js/access-ui.js   setup / unlock / status bar
 patterns/         exam pattern files (YAML), one per exam type
 ```
 

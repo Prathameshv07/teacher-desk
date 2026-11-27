@@ -54,6 +54,86 @@ body {
 
 .placeholder { color: var(--muted); }
 
+/* ---------- access panel ---------- */
+[hidden] { display: none !important; }
+
+.access { margin: 1rem 0; }
+
+.access form {
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.access h2 { font-size: 1.15rem; margin: 0 0 0.25rem; }
+
+.access label { font-size: 0.9rem; margin-top: 0.5rem; }
+
+.access input {
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.access input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.access button[type="submit"], #lock-btn {
+  margin-top: 0.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+#lock-btn { margin-top: 0; padding: 0.35rem 0.9rem; }
+
+button:disabled { opacity: 0.6; cursor: wait; }
+
+button.link {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding: 0.35rem 0;
+  align-self: flex-start;
+}
+
+.hint { color: var(--muted); font-size: 0.88rem; margin: 0.25rem 0; }
+
+.msg { min-height: 1.2em; margin: 0.4rem 0 0; font-size: 0.92rem; }
+.msg.error { color: #b42318; }
+.msg.warn { color: #9a6700; }
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.status .spacer { flex: 1; }
+.status .full { flex-basis: 100%; margin: 0; }
+
+.dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #1a7f37;
+}
+
+#access-expiry.warn { color: #b42318; font-weight: 600; }
+
 .foot {
   margin-top: 3rem;
   padding-top: 1rem;

@@ -3,42 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Teacher's Desk</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="top">
     <h1>Teacher's Desk</h1>
-    <p class="tagline">Lesson plans, logbook and question papers — your data stays on your device.</p>
+    <p class="tagline">Lesson plans, logbook and question papers. Your data stays private.</p>
   </header>
 
+  <!-- ===== Access: setup / unlock / connected ===== -->
+  <section id="access" class="access" aria-live="polite">
+
+    <form id="access-setup" hidden autocomplete="off">
+      <h2>Connect your private data</h2>
+      <p class="hint">One-time setup on this device. Create a fine-grained token on
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub</a>:
+        repository <b>teacher-desk-data</b> only, permission <b>Contents: Read and write</b>, expiry at semester end.</p>
+
+      <label for="setup-token">GitHub token</label>
+      <input id="setup-token" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github_pat_…">
+
+      <label for="setup-expiry">Token expiry date (as chosen on GitHub)</label>
+      <input id="setup-expiry" type="date">
+
+      <label for="setup-pass">Choose a passphrase (8+ characters)</label>
+      <input id="setup-pass" type="password" autocomplete="new-password">
+
+      <label for="setup-pass2">Repeat passphrase</label>
+      <input id="setup-pass2" type="password" autocomplete="new-password">
+
+      <button id="setup-btn" type="submit">Save and connect</button>
+      <p id="setup-msg" class="msg" role="alert"></p>
+      <p class="hint">The token is stored on this device only, encrypted with your passphrase. It is never sent anywhere except GitHub.</p>
+    </form>
+
+    <form id="access-locked" hidden autocomplete="off">
+      <h2>Locked</h2>
+      <label for="unlock-pass">Passphrase</label>
+      <input id="unlock-pass" type="password" autocomplete="current-password">
+      <button id="unlock-btn" type="submit">Unlock</button>
+      <p id="locked-msg" class="msg" role="alert"></p>
+      <button id="forget-btn-locked" type="button" class="link">Use a different token on this device</button>
+    </form>
+
+    <div id="access-open" class="status" hidden>
+      <span class="dot" aria-hidden="true"></span>
+      <span>Connected to <b>teacher-desk-data</b> · <span id="access-expiry"></span></span>
+      <span class="spacer"></span>
+      <button id="lock-btn" type="button">Lock</button>
+      <button id="forget-btn" type="button" class="link">Forget this device</button>
+      <p class="hint full">Locks itself after <span id="autolock-min"></span> minutes without activity.</p>
+    </div>
+  </section>
+
   <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="papers">Papers</button>
     <button role="tab" data-tab="lesson-plan">Lesson plan</button>
     <button role="tab" data-tab="logbook">Logbook</button>
-    <button role="tab" data-tab="papers">Papers</button>
   </nav>
 
   <main>
+    <section id="papers" class="panel" role="tabpanel">
+      <h2>Question papers</h2>
+      <p class="placeholder">Coming soon: class-test papers and answer keys from the notes (4 ⭐ + 2 per section, sets A–D).</p>
+    </section>
+
     <section id="lesson-plan" class="panel" role="tabpanel">
       <h2>Lesson plan</h2>
-      <p class="placeholder">Coming soon: build a lesson plan from syllabus units and export it to Word.</p>
+      <p class="placeholder">Waiting for the college format.</p>
     </section>
 
     <section id="logbook" class="panel" role="tabpanel">
       <h2>Logbook</h2>
-      <p class="placeholder">Coming soon: record each lecture — date, unit, topics taught, remarks.</p>
-    </section>
-
-    <section id="papers" class="panel" role="tabpanel">
-      <h2>Question papers</h2>
-      <p class="placeholder">Coming soon: generate sets A–D and answer keys from your reviewed question bank.</p>
+      <p class="placeholder">Waiting for the college format.</p>
     </section>
   </main>
 
   <footer class="foot">
-    <p>No data is stored in this site. Everything is read from your own data folder.</p>
+    <p>This site stores no data. Student records stay in your private repository.</p>
   </footer>
 
-  <script src="js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
