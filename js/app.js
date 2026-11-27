@@ -2,11 +2,12 @@
 // Static page: no server, no AI calls. Private data is read from the owner's
 // teacher-desk-data repo (token login) and never stored by this site.
 
-import { initAccess } from './access-ui.js';
-import { renderToday } from './today.js';
-import { renderAttendance } from './attendance.js';
-import { renderClasses } from './classes.js';
-import { renderLogbook } from './logbook.js';
+import { initAccess } from './access-ui.js?v=202611280419';
+import { renderToday } from './today.js?v=202611280419';
+import { renderAttendance } from './attendance.js?v=202611280419';
+import { renderClasses } from './classes.js?v=202611280419';
+import { VERSION } from './config.js?v=202611280419';
+import { renderLogbook } from './logbook.js?v=202611280419';
 
 const RENDER = {
   today: renderToday,
@@ -32,5 +33,6 @@ document.addEventListener('desk:unlock', () => show(current));
 // On lock, wipe EVERY panel (not just the visible one), so no student data stays in the page.
 document.addEventListener('desk:lock', () => { Object.values(RENDER).forEach(fn => fn()); show(current); });
 
+document.querySelector('.foot').append(Object.assign(document.createElement('p'), { className: 'hint', textContent: `Version ${VERSION}` }));
 initAccess();
 show(location.hash.slice(1) || DEFAULT_TAB);
