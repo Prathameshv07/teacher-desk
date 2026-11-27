@@ -51,8 +51,7 @@
     </form>
 
     <div id="access-open" class="status" hidden>
-      <span class="dot" aria-hidden="true"></span>
-      <span>Connected to <b>teacher-desk-data</b> · <span id="access-expiry"></span></span>
+      <span><span class="dot" aria-hidden="true"></span> Connected to <b>teacher-desk-data</b> · <span id="access-expiry"></span></span>
       <span class="spacer"></span>
       <button id="lock-btn" type="button">Lock</button>
       <button id="forget-btn" type="button" class="link">Forget this device</button>
@@ -61,24 +60,42 @@
   </section>
 
   <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="today">Today</button>
+    <button role="tab" data-tab="attendance">Attendance</button>
     <button role="tab" data-tab="papers">Papers</button>
-    <button role="tab" data-tab="lesson-plan">Lesson plan</button>
     <button role="tab" data-tab="logbook">Logbook</button>
+    <button role="tab" data-tab="classes">Classes</button>
+    <button role="tab" data-tab="lesson-plan">Lesson plan</button>
   </nav>
 
   <main>
-    <section id="papers" class="panel" role="tabpanel">
-      <h2>Question papers</h2>
-      <p class="placeholder">Coming soon: class-test papers and answer keys from the notes (4 ⭐ + 2 per section, sets A–D).</p>
+    <section id="today" class="panel" role="tabpanel">
+      <h2>Today's lecture</h2>
+      <div id="today-body"></div>
     </section>
 
-    <section id="lesson-plan" class="panel" role="tabpanel">
-      <h2>Lesson plan</h2>
-      <p class="placeholder">Waiting for the college format.</p>
+    <section id="attendance" class="panel" role="tabpanel">
+      <h2>Attendance</h2>
+      <div id="attendance-body"></div>
+    </section>
+
+    <section id="papers" class="panel" role="tabpanel">
+      <h2>Question papers</h2>
+      <p class="placeholder">Coming next: class-test papers and answer keys from the notes (4 ⭐ + 2 per section, sets A–D).</p>
     </section>
 
     <section id="logbook" class="panel" role="tabpanel">
       <h2>Logbook</h2>
+      <div id="logbook-body"></div>
+    </section>
+
+    <section id="classes" class="panel" role="tabpanel">
+      <h2>Classes</h2>
+      <div id="classes-body"></div>
+    </section>
+
+    <section id="lesson-plan" class="panel" role="tabpanel">
+      <h2>Lesson plan</h2>
       <p class="placeholder">Waiting for the college format.</p>
     </section>
   </main>
@@ -86,6 +103,8 @@
   <footer class="foot">
     <p>This site stores no data. Student records stay in your private repository.</p>
   </footer>
+
+  <div id="print-area" aria-hidden="true"></div>
 
   <script type="module" src="js/app.js"></script>
 </body>

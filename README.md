@@ -23,9 +23,11 @@ Lesson plans, logbooks, attendance, marks and the paper usage log live in the se
 | # | Module | Status |
 |---|---|---|
 | – | Token login | done |
-| 1 | Lesson plan | waiting for college format |
-| 2 | Logbook | waiting for college format |
+| 0 | Today's lecture: attendance (tap absentees) + topics + remarks, one save | done |
+| 4 | Attendance view, register print (A4 landscape), summary + defaulters | done |
+| 2 | Logbook: records kept now; college print format later | data done |
 | 3 | Question papers + answer keys (from the notes) | next |
+| 1 | Lesson plan | waiting for college format |
 | 4 | Attendance and marks summary | later (spreadsheet first) |
 | 5 | CO attainment and course file | later |
 
@@ -39,6 +41,12 @@ js/config.js      fixed settings (no secrets)
 js/vault.js       encrypted token storage, unlock, auto-lock
 js/github.js      minimal client for the private data repo
 js/access-ui.js   setup / unlock / status bar
+js/store.js       data layer (memory only, wiped on lock)
+js/today.js       Today's lecture screen
+js/attendance.js  month view, register + summary print
+js/classes.js     classes, roll lists, batches, register header
+js/logbook.js     logbook list
+js/csv.js, ui.js  small helpers
 patterns/         exam pattern files (YAML), one per exam type
 ```
 

@@ -3,22 +3,34 @@
 // teacher-desk-data repo (token login) and never stored by this site.
 
 import { initAccess } from './access-ui.js';
+import { renderToday } from './today.js';
+import { renderAttendance } from './attendance.js';
+import { renderClasses } from './classes.js';
+import { renderLogbook } from './logbook.js';
 
-function initTabs() {
-  const tabs = document.querySelectorAll('.tabs [data-tab]');
-  const panels = document.querySelectorAll('.panel');
-  const DEFAULT_TAB = 'papers';
+const RENDER = {
+  today: renderToday,
+  attendance: renderAttendance,
+  classes: renderClasses,
+  logbook: renderLogbook,
+};
+const DEFAULT_TAB = 'today';
+let current = DEFAULT_TAB;
 
-  function show(id) {
-    if (!document.getElementById(id) || !document.getElementById(id).classList.contains('panel')) id = DEFAULT_TAB;
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
-    panels.forEach(p => p.classList.toggle('active', p.id === id));
-  }
-
-  tabs.forEach(t => t.addEventListener('click', () => { location.hash = t.dataset.tab; }));
-  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
-  show(location.hash.slice(1) || DEFAULT_TAB);
+function show(id) {
+  const el = document.getElementById(id);
+  if (!el || !el.classList.contains('panel')) id = DEFAULT_TAB;
+  current = id;
+  document.querySelectorAll('.tabs [data-tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+  if (RENDER[id]) RENDER[id]();
 }
 
-initTabs();
+document.querySelectorAll('.tabs [data-tab]').forEach(t => t.addEventListener('click', () => { location.hash = t.dataset.tab; }));
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.addEventListener('desk:unlock', () => show(current));
+// On lock, wipe EVERY panel (not just the visible one), so no student data stays in the page.
+document.addEventListener('desk:lock', () => { Object.values(RENDER).forEach(fn => fn()); show(current); });
+
 initAccess();
+show(location.hash.slice(1) || DEFAULT_TAB);

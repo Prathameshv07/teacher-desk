@@ -113,5 +113,53 @@ export async function listDir(path = '') {
   return Array.isArray(data) ? data.map(({ name, path, type }) => ({ name, path, type })) : [];
 }
 
+async function json(method, path, body) {
+  const res = await call(method, path, body);
+  if (!res.ok) throw new DeskError(friendly(res.status), res.status);
+  return res.json();
+}
+
+/**
+ * Write several files in ONE commit (Git Data API).
+ * files: [{ path, text }]. Retries once if the branch moved meanwhile.
+ * The repo must already have at least one commit.
+ */
+export async function commitFiles(files, message) {
+  const repo = await json('GET', repoPath);
+  const branch = repo.default_branch;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ref = await json('GET', `${repoPath}/git/ref/heads/${encodeURIComponent(branch)}`);
+    const parent = await json('GET', `${repoPath}/git/commits/${ref.object.sha}`);
+    const tree = await json('POST', `${repoPath}/git/trees`, {
+      base_tree: parent.tree.sha,
+      tree: files.map(f => ({ path: f.path, mode: '100644', type: 'blob', content: f.text })),
+    });
+    const commit = await json('POST', `${repoPath}/git/commits`, {
+      message, tree: tree.sha, parents: [ref.object.sha],
+    });
+    const res = await call('PATCH', `${repoPath}/git/refs/heads/${encodeURIComponent(branch)}`, { sha: commit.sha });
+    if (res.ok) return commit.sha;
+    if (res.status !== 422 || attempt === 1) throw new DeskError(friendly(res.status), res.status);
+    // 422 = not a fast-forward: someone saved in between. Rebuild on the new head.
+  }
+}
+
+/**
+ * List the Markdown notes in a PUBLIC notes repo folder (ai-ds-notes / class-notes).
+ * Returns note IDs (file names without .md). [] if the folder doesn't exist.
+ */
+export async function listNoteIds(repo, folder) {
+  const path = `/repos/${DATA_REPO.owner}/${encodeURIComponent(repo)}/contents/${folder.split('/').map(encodeURIComponent).join('/')}`;
+  const res = await call('GET', path);
+  if (res.status === 404) return [];
+  if (!res.ok) throw new DeskError(friendly(res.status, folder), res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter(f => f.type === 'file' && f.name.endsWith('.md') && !/^(index|readme)\.md$/i.test(f.name))
+    .map(f => f.name.slice(0, -3))
+    .sort();
+}
+
 // Exported for tests only.
 export const _b64 = { toB64, fromB64 };
