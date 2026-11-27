@@ -9,7 +9,7 @@
 
 import {
   AUTO_LOCK_MINUTES, PBKDF2_ITERATIONS, MIN_PASSPHRASE_LENGTH, VAULT_KEY,
-} from './config.js?v=202611280427';
+} from './config.js?v=202611280435';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();

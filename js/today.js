@@ -2,13 +2,13 @@
 // remarks, saved as ONE commit. A failed save stays on screen with Retry;
 // nothing is written to the device.
 
-import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202611280427';
-import { isUnlocked } from './vault.js?v=202611280427';
+import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202611280435';
+import { isUnlocked } from './vault.js?v=202611280435';
 import {
   loadCourses, loadCourse, saveLecture, rollsFor, nextLectureNo, lectureLabel,
   noteTopics, usedTopics, sameSlot,
-} from './store.js?v=202611280427';
-import { todayISO, splitList } from './csv.js?v=202611280427';
+} from './store.js?v=202611280435';
+import { todayISO, splitList } from './csv.js?v=202611280435';
 
 const panel = () => document.getElementById('today-body');
 

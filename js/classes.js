@@ -1,10 +1,10 @@
 // "Classes" tab: settings (prof name, college header, threshold) and the
 // list of courses in courses.json (roll lists, practical batches, notes link).
 
-import { h, clear, msg, lockedNotice } from './ui.js?v=202611280427';
-import { isUnlocked } from './vault.js?v=202611280427';
-import { loadCourses, saveCourses } from './store.js?v=202611280427';
-import { parseRolls, formatRolls, slug } from './csv.js?v=202611280427';
+import { h, clear, msg, lockedNotice } from './ui.js?v=202611280435';
+import { isUnlocked } from './vault.js?v=202611280435';
+import { loadCourses, saveCourses } from './store.js?v=202611280435';
+import { parseRolls, formatRolls, slug } from './csv.js?v=202611280435';
 
 const panel = () => document.getElementById('classes-body');
 

@@ -4,11 +4,12 @@ teacher-desk-data/
 *.csv
 *.xlsx
 *.xls
+courses.json
 lesson-plan.md
 course.md
-logbook*
-attendance*
-marks*
+usage.csv
+# (data files are .csv/.json in data folders; never ignore by bare name,
+#  or code files like js/attendance.js get blocked)
 
 # Generated documents
 *.docx

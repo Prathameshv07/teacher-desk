@@ -2,8 +2,8 @@
 // Talks only to api.github.com. The token goes in the Authorization header,
 // never in a URL, and error messages never include it.
 
-import { DATA_REPO } from './config.js?v=202611280427';
-import { getToken, lock } from './vault.js?v=202611280427';
+import { DATA_REPO } from './config.js?v=202611280435';
+import { getToken, lock } from './vault.js?v=202611280435';
 
 const API = 'https://api.github.com';
 
