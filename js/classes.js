@@ -1,10 +1,10 @@
 // "Classes" tab: settings (prof name, college header, threshold) and the
 // list of courses in courses.json (roll lists, practical batches, notes link).
 
-import { h, clear, msg, lockedNotice } from './ui.js?v=202611281201';
-import { isUnlocked } from './vault.js?v=202611281201';
-import { loadCourses, saveCourses } from './store.js?v=202611281201';
-import { parseRolls, formatRolls, slug } from './csv.js?v=202611281201';
+import { h, clear, msg, lockedNotice } from './ui.js?v=202611281207';
+import { isUnlocked } from './vault.js?v=202611281207';
+import { loadCourses, saveCourses } from './store.js?v=202611281207';
+import { parseRolls, formatRolls, slug } from './csv.js?v=202611281207';
 
 const panel = () => document.getElementById('classes-body');
 
@@ -41,6 +41,8 @@ function courseForm(data, existing, done) {
     nsub: h('input', { value: c.notes?.subject || '', placeholder: 'digital-electronics', spellcheck: 'false' }),
     codeT: h('input', { value: c.codes?.T || '', placeholder: 'UITIV-005', spellcheck: 'false', autocapitalize: 'characters' }),
     codeP: h('input', { value: c.codes?.P || '', placeholder: 'UITIV-006', spellcheck: 'false', autocapitalize: 'characters' }),
+    combT: h('input', { value: c.combined?.T || '', placeholder: 'e.g. de-fy', spellcheck: 'false' }),
+    combP: h('input', { value: c.combined?.P || '', placeholder: '(blank: practicals separate)', spellcheck: 'false' }),
   };
   f.batches.value = batchesToText(c.batches);
   const status = h('p', { class: 'msg' });
@@ -61,6 +63,7 @@ function courseForm(data, existing, done) {
         batches: f.practical.checked ? textToBatches(f.batches.value) : {},
         notes: { repo: f.nrepo.value, subject: slug(f.nsub.value) },
         codes: { T: f.codeT.value.trim().toUpperCase(), P: f.practical.checked ? f.codeP.value.trim().toUpperCase() : '' },
+        combined: { T: slug(f.combT.value), P: f.practical.checked ? slug(f.combP.value) : '' },
       };
       const courses = existing ? data.courses.map(x => x.id === id ? course : x) : [...data.courses, course];
       msg(status, 'Saving…', 'warn');
@@ -78,6 +81,8 @@ function courseForm(data, existing, done) {
     row('Practical batches', f.batches, 'One per line. Leave empty if the whole class does practicals together.'),
     row('Theory course code', f.codeT, 'Topics are suggested from notes tagged with this code.'),
     row('Practical course code', f.codeP, 'Only if the class has practicals.'),
+    row('Combined theory group', f.combT, 'Classes with the same group name are taught together (one save, separate registers).'),
+    row('Combined practical group', f.combP),
     row('Notes repo (fallback)', f.nrepo), row('Notes subject folder (fallback)', f.nsub, 'Used only when no note carries the course code, e.g. digital-electronics'),
     row('Class ID', f.id, existing ? 'Fixed: it is the folder name in teacher-desk-data.' : 'Leave blank to use the suggestion.'),
     h('div', { class: 'row' }, h('button', { type: 'submit', class: 'primary' }, 'Save class'),
@@ -134,7 +139,7 @@ export async function renderClasses(force = false) {
         h('strong', {}, `${c.class}${c.div ? ' ' + c.div : ''} · ${c.subject}`),
         h('button', { type: 'button', class: 'link', onclick: () => clear(p).append(courseForm(data, c, back)) }, 'Edit')),
       h('p', { class: 'hint' }, `Sem ${c.sem || '—'} · ${n} students (${c.rolls})${c.practical ? ' · practicals' + (Object.keys(c.batches || {}).length ? ' in batches ' + Object.keys(c.batches).join(', ') : '') : ''}`),
-      h('p', { class: 'hint mono' }, [c.id, c.codes?.T, c.codes?.P].filter(Boolean).join(' · '))));
+      h('p', { class: 'hint mono' }, [c.id, c.codes?.T, c.codes?.P, c.combined?.T && `combined: ${c.combined.T}`].filter(Boolean).join(' · '))));
   });
   p.append(h('button', { type: 'button', class: 'primary', onclick: () => clear(p).append(courseForm(data, null, back)) }, '+ Add a class'));
 }

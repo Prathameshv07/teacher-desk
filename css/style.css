@@ -230,3 +230,5 @@ table.att td.left { text-align: left; white-space: normal; }
 
 .boot-fail { background: #fff4e5; border-bottom: 1px solid #e0b46a; padding: 0.8rem 1rem; margin: 0 -1rem 1rem; }
 .boot-fail p { margin: 0 0 0.5rem; }
+
+.class-head { margin: 1rem 0 0.4rem; font-size: 0.95rem; color: var(--accent); }

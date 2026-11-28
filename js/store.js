@@ -1,9 +1,9 @@
 // Data layer for teacher-desk-data. Everything is held in memory only and
 // wiped when the page locks. Nothing is written to the device.
 
-import { readFile, writeFile, commitFiles, listNoteIds } from './github.js?v=202611281201';
-import { noteIndex, sortNotes } from './notes.js?v=202611281201';
-import { parseCSV, toCSV, parseRolls, splitList } from './csv.js?v=202611281201';
+import { readFile, writeFile, commitFiles, listNoteIds } from './github.js?v=202611281207';
+import { noteIndex, sortNotes } from './notes.js?v=202611281207';
+import { parseCSV, toCSV, parseRolls, splitList } from './csv.js?v=202611281207';
 
 export const ATT_COLS = ['date', 'lecture', 'type', 'batch', 'absent'];
 export const LOG_COLS = ['date', 'lecture', 'topics', 'remarks'];
@@ -91,28 +91,44 @@ function sortRows(rows) {
  * replace: { date, lecture } of the row being edited, or null for a new entry.
  */
 export async function saveLecture(course, entry, replace) {
-  // Always start from the latest files, so two devices can't overwrite each other.
-  const fresh = await loadCourse(course.id, true);
+  return (await saveLectures([{ course, absent: entry.absent }], entry, replace))[course.id];
+}
+
+/**
+ * Combined lecture (decision 25): the same lecture saved into several classes,
+ * each with its own absent list, in ONE commit. items: [{ course, absent }].
+ * Returns { [courseId]: rec }.
+ */
+export async function saveLectures(items, entry, replace) {
   const label = lectureLabel(entry.type, entry.batch, entry.n);
   const keyOf = r => `${r.date}|${r.lecture}`;
   const drop = new Set([`${entry.date}|${label}`]);
   if (replace) drop.add(`${replace.date}|${replace.lecture}`);
 
-  const att = fresh.att.filter(r => !drop.has(keyOf(r)));
-  const log = fresh.log.filter(r => !drop.has(keyOf(r)));
-  att.push({ date: entry.date, lecture: label, type: entry.type, batch: entry.batch || '',
-             absent: [...entry.absent].sort((a, b) => a - b).join(';') });
-  log.push({ date: entry.date, lecture: label, topics: entry.topics.join(';'), remarks: entry.remarks || '' });
+  const files = [], out = {};
+  for (const { course, absent } of items) {
+    // Always start from the latest files, so two devices can't overwrite each other.
+    const fresh = await loadCourse(course.id, true);
+    const att = fresh.att.filter(r => !drop.has(keyOf(r)));
+    const log = fresh.log.filter(r => !drop.has(keyOf(r)));
+    att.push({ date: entry.date, lecture: label, type: entry.type, batch: entry.batch || '',
+               absent: [...absent].sort((a, b) => a - b).join(';') });
+    log.push({ date: entry.date, lecture: label, topics: entry.topics.join(';'), remarks: entry.remarks || '' });
+    out[course.id] = { att: sortRows(att), log: sortRows(log) };
+    files.push({ path: `${course.id}/attendance.csv`, text: toCSV(ATT_COLS, out[course.id].att) },
+               { path: `${course.id}/logbook.csv`, text: toCSV(LOG_COLS, out[course.id].log) });
+  }
+  const who = items.map(i => `${i.course.id} (${i.absent.length} absent)`).join(' + ');
+  await commitFiles(files, `${replace ? 'Edit' : 'Lecture'}: ${entry.date} ${label} ${who}`);
+  Object.entries(out).forEach(([id, rec]) => cache.course.set(id, rec));
+  return out;
+}
 
-  const what = replace ? 'Edit' : 'Lecture';
-  await commitFiles([
-    { path: `${course.id}/attendance.csv`, text: toCSV(ATT_COLS, sortRows(att)) },
-    { path: `${course.id}/logbook.csv`, text: toCSV(LOG_COLS, sortRows(log)) },
-  ], `${what}: ${course.id} ${entry.date} ${label} (${entry.absent.length} absent)`);
-
-  const rec = { att: sortRows(att), log: sortRows(log) };
-  cache.course.set(course.id, rec);
-  return rec;
+/** Classes taught together with `course` for this lecture type (decision 25). */
+export function partnersOf(data, course, type) {
+  const g = course.combined && course.combined[type];
+  if (!g) return [];
+  return data.courses.filter(c => c.id !== course.id && c.combined && c.combined[type] === g);
 }
 
 // ---------- topics from the public notes ----------

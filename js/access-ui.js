@@ -1,11 +1,11 @@
 // Access panel: first-time setup, unlock, and the connected status bar.
 
-import { EXPIRY_WARN_DAYS, AUTO_LOCK_MINUTES } from './config.js?v=202611281201';
+import { EXPIRY_WARN_DAYS, AUTO_LOCK_MINUTES } from './config.js?v=202611281207';
 import {
   hasVault, saveVault, unlock, lock, forgetDevice, openSession,
   isUnlocked, daysToExpiry, checkToken, checkPassphrase,
-} from './vault.js?v=202611281201';
-import { verifyToken } from './github.js?v=202611281201';
+} from './vault.js?v=202611281207';
+import { verifyToken } from './github.js?v=202611281207';
 
 const $ = id => document.getElementById(id);
 

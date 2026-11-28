@@ -2,13 +2,13 @@
 // remarks, saved as ONE commit. A failed save stays on screen with Retry;
 // nothing is written to the device.
 
-import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202611281201';
-import { isUnlocked } from './vault.js?v=202611281201';
+import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202611281207';
+import { isUnlocked } from './vault.js?v=202611281207';
 import {
-  loadCourses, loadCourse, saveLecture, rollsFor, nextLectureNo, lectureLabel,
-  noteTopics, usedTopics, sameSlot,
-} from './store.js?v=202611281201';
-import { todayISO, splitList } from './csv.js?v=202611281201';
+  loadCourses, loadCourse, saveLectures, rollsFor, nextLectureNo, lectureLabel,
+  noteTopics, usedTopics, sameSlot, partnersOf,
+} from './store.js?v=202611281207';
+import { todayISO, splitList } from './csv.js?v=202611281207';
 
 const panel = () => document.getElementById('today-body');
 
@@ -22,7 +22,7 @@ document.addEventListener('desk:lock', () => { st = null; unsaved = false; });
 
 function freshState(course) {
   return { courseId: course?.id || '', date: todayISO(), type: 'T', batch: '', n: 1,
-           absent: new Set(), topics: new Set(), remarks: '', replace: null, extra: '' };
+           absent: new Set(), others: {}, combine: true, topics: new Set(), remarks: '', replace: null, extra: '' };
 }
 
 export async function renderToday() {
@@ -44,11 +44,22 @@ async function draw(data) {
   const course = data.courses.find(c => c.id === st.courseId);
   let rec;
   try { rec = await loadCourse(course.id); } catch (e) { clear(p).append(h('p', { class: 'msg error' }, e.message)); return; }
-  if (!st.replace && !st.nTouched) st.n = nextLectureNo(rec, st.type, st.batch);
+  // Combined lecture (decision 25): partner classes taught together with this one.
+  const partners = st.replace ? [] : partnersOf(data, course, st.type);
+  const together = partners.length > 0 && st.combine;
+  let partnerRecs = [];
+  try { if (together) partnerRecs = await Promise.all(partners.map(c => loadCourse(c.id))); }
+  catch (e) { clear(p).append(h('p', { class: 'msg error' }, e.message)); return; }
+  if (!st.replace && !st.nTouched) {
+    st.n = Math.max(nextLectureNo(rec, st.type, st.batch), ...partnerRecs.map(r => nextLectureNo(r, st.type, st.batch)));
+  }
 
-  let rolls;
-  try { rolls = rollsFor(course, st.type, st.batch); }
-  catch (e) { clear(p).append(h('p', { class: 'msg error' }, `Roll list problem in Classes: ${e.message}`)); return; }
+  let rolls, partnerRolls = [];
+  try {
+    rolls = rollsFor(course, st.type, st.batch);
+    if (together) partnerRolls = partners.map(c => rollsFor(c, st.type, st.batch));
+  } catch (e) { clear(p).append(h('p', { class: 'msg error' }, `Roll list problem in Classes: ${e.message}`)); return; }
+  partners.forEach(c => { if (!st.others[c.id]) st.others[c.id] = new Set(); });
 
   const redraw = () => draw(data);
   const markDirty = () => { unsaved = true; };
@@ -62,7 +73,7 @@ async function draw(data) {
 
   const typeRow = course.practical ? h('div', { class: 'seg' },
     ['T', 'P'].map(t => h('button', { type: 'button', class: st.type === t ? 'on' : '',
-      onclick: () => { st.type = t; st.batch = ''; st.absent.clear(); st.nTouched = false; redraw(); } },
+      onclick: () => { st.type = t; st.batch = ''; st.absent.clear(); st.others = {}; st.combine = true; st.nTouched = false; redraw(); } },
       t === 'T' ? 'Theory' : 'Practical'))) : null;
 
   const batchNames = Object.keys(course.batches || {});
@@ -71,21 +82,30 @@ async function draw(data) {
     batchNames.map(b => h('button', { type: 'button', class: st.batch === b ? 'on' : '',
       onclick: () => { st.batch = b; st.absent.clear(); st.nTouched = false; redraw(); } }, `Batch ${b}`))) : null;
 
-  // --- roll grid ---
-  const counter = h('p', { class: 'counter' });
-  const updateCounter = () => {
-    const abs = [...st.absent].sort((a, b) => a - b);
-    counter.textContent = `Present ${rolls.length - abs.length} / ${rolls.length}` + (abs.length ? ` · Absent: ${abs.join(', ')}` : ' · everyone present');
-  };
-  const grid = h('div', { class: 'rolls' }, rolls.map(n => h('button', {
-    type: 'button', class: st.absent.has(n) ? 'roll absent' : 'roll', 'aria-pressed': String(st.absent.has(n)),
-    onclick: e => {
-      if (st.absent.has(n)) st.absent.delete(n); else st.absent.add(n);
-      e.currentTarget.classList.toggle('absent');
-      e.currentTarget.setAttribute('aria-pressed', String(st.absent.has(n)));
-      markDirty(); updateCounter();
-    } }, String(n))));
-  updateCounter();
+  // --- roll grids (one per class when combined) ---
+  const name = c => `${c.class}${c.div ? ' ' + c.div : ''}`;
+  function rollBlock(c, list, set) {
+    const counter = h('p', { class: 'counter' });
+    const updateCounter = () => {
+      const abs = [...set].sort((a, b) => a - b);
+      counter.textContent = `${together ? name(c) + ': ' : ''}Present ${list.length - abs.length} / ${list.length}` + (abs.length ? ` · Absent: ${abs.join(', ')}` : ' · everyone present');
+    };
+    const grid = h('div', { class: 'rolls' }, list.map(n => h('button', {
+      type: 'button', class: set.has(n) ? 'roll absent' : 'roll', 'aria-pressed': String(set.has(n)),
+      onclick: e => {
+        if (set.has(n)) set.delete(n); else set.add(n);
+        e.currentTarget.classList.toggle('absent');
+        e.currentTarget.setAttribute('aria-pressed', String(set.has(n)));
+        markDirty(); updateCounter();
+      } }, String(n))));
+    updateCounter();
+    return [together ? h('h4', { class: 'class-head' }, `${name(c)} · ${list.length} students`) : null, grid, counter];
+  }
+  const combineRow = partners.length ? h('label', { class: 'check' },
+    h('input', { type: 'checkbox', checked: st.combine, onchange: e => { st.combine = e.target.checked; st.nTouched = false; redraw(); } }),
+    ` Combined lecture with ${partners.map(name).join(', ')}`) : null;
+  const grids = [rollBlock(course, rolls, st.absent),
+                 ...(together ? partners.map((c, i) => rollBlock(c, partnerRolls[i], st.others[c.id])) : [])].flat();
 
   // --- topics (loaded in the background, so the roll grid shows at once) ---
   const used = usedTopics(rec);
@@ -106,8 +126,12 @@ async function draw(data) {
   filter.addEventListener('input', drawChips);
   drawChips();
   const myState = st;
-  noteTopics(course, st.type).then(r => {
+  Promise.all([course, ...(together ? partners : [])].map(c => noteTopics(c, st.type))).then(rs => {
     if (st !== myState) return;                       // screen changed meanwhile
+    const seen = new Set();
+    const r = { notes: rs.flatMap(x => x.notes).filter(n => !seen.has(n.id) && seen.add(n.id)),
+                source: rs.some(x => x.source === 'code') ? 'code' : rs[0].source,
+                code: [...new Set(rs.filter(x => x.source === 'code').map(x => x.code))].join(' + ') || rs[0].code };
     r.notes.forEach(n => { if (n.title) titles.set(n.id, n.unit ? `U${n.unit} · ${n.title}` : n.title); });
     all = [...new Set([...r.notes.map(n => n.id), ...used, ...st.topics])];
     topicNote.textContent =
@@ -130,14 +154,16 @@ async function draw(data) {
     if (!topics.length && !confirm('No topics ticked. Save attendance without topics?')) return;
     const entry = { date: st.date, n: st.n, type: st.type, batch: st.batch, absent: [...st.absent], topics, remarks: st.remarks.trim() };
     const label = lectureLabel(st.type, st.batch, st.n);
-    const clash = !st.replace && rec.att.some(r => r.date === st.date && r.lecture === label);
+    const clash = !st.replace && [rec, ...partnerRecs].some(x => x.att.some(r => r.date === st.date && r.lecture === label));
     if (clash && !confirm(`Lecture ${label} on ${st.date} is already saved. Replace it?`)) return;
     saveBtn.disabled = true;
     clear(status).append(h('p', { class: 'msg warn' }, 'Saving to teacher-desk-data…'));
     try {
-      await saveLecture(course, entry, st.replace);
+      const items = [{ course, absent: [...st.absent] },
+                     ...(together ? partners.map(c => ({ course: c, absent: [...st.others[c.id]] })) : [])];
+      await saveLectures(items, entry, st.replace);
       unsaved = false;
-      const savedText = `Saved ✓ ${course.class} · ${st.date} · lecture ${label} · ${entry.absent.length} absent`;
+      const savedText = `Saved ✓ ${st.date} · lecture ${label} · ` + items.map(i => `${name(i.course)}: ${i.absent.length} absent`).join(' · ');
       st = freshState(course);
       await draw(data);
       clear(panel().querySelector('.save-status')).append(h('p', { class: 'msg ok' }, savedText));
@@ -166,7 +192,7 @@ async function draw(data) {
                  n: parseInt(String(r.lecture).replace(/\D+/g, ''), 10) || 1, nTouched: true,
                  absent: new Set(splitList(r.absent).map(Number)),
                  topics: new Set(tps.filter(t => known.has(t))), extra: tps.filter(t => !known.has(t)).join(', '),
-                 remarks: l.remarks || '', replace: { date: r.date, lecture: r.lecture } };
+                 remarks: l.remarks || '', replace: { date: r.date, lecture: r.lecture }, others: {}, combine: false };
           redraw(); window.scrollTo(0, 0);
         } }, 'Edit'));
     }) : h('p', { class: 'hint' }, 'No lectures saved yet.'));
@@ -180,9 +206,10 @@ async function draw(data) {
         h('label', { class: 'field grow' }, h('span', {}, 'Date'), dateIn),
         h('label', { class: 'field' }, h('span', {}, 'Lecture no.'), nIn)),
       typeRow, batchRow),
+    combineRow,
     h('h3', {}, 'Tap the absent roll numbers'),
-    grid, counter,
-    h('button', { type: 'button', class: 'link', onclick: () => { st.absent.clear(); markDirty(); redraw(); } }, 'Reset: everyone present'),
+    ...grids,
+    h('button', { type: 'button', class: 'link', onclick: () => { st.absent.clear(); Object.values(st.others).forEach(x => x.clear()); markDirty(); redraw(); } }, 'Reset: everyone present'),
     h('h3', {}, 'Topics taught'),
     topicNote, filter, chips, extra,
     h('h3', {}, 'Remarks'), remarks,
