@@ -1,8 +1,9 @@
 // Data layer for teacher-desk-data. Everything is held in memory only and
 // wiped when the page locks. Nothing is written to the device.
 
-import { readFile, writeFile, commitFiles, listNoteIds } from './github.js?v=202611280435';
-import { parseCSV, toCSV, parseRolls, splitList } from './csv.js?v=202611280435';
+import { readFile, writeFile, commitFiles, listNoteIds } from './github.js?v=202611281201';
+import { noteIndex, sortNotes } from './notes.js?v=202611281201';
+import { parseCSV, toCSV, parseRolls, splitList } from './csv.js?v=202611281201';
 
 export const ATT_COLS = ['date', 'lecture', 'type', 'batch', 'absent'];
 export const LOG_COLS = ['date', 'lecture', 'topics', 'remarks'];
@@ -116,12 +117,28 @@ export async function saveLecture(course, entry, replace) {
 
 // ---------- topics from the public notes ----------
 
-export async function noteTopics(course) {
+/**
+ * Notes to suggest for a class and lecture type ('T' or 'P').
+ * 1) by course code: notes whose `syllabus` contains course.codes[type];
+ * 2) fallback: every note in the class's notes folder.
+ * Returns { notes: [{id, title, unit}], source: 'code' | 'folder' | 'none', code }.
+ */
+export async function noteTopics(course, type = 'T') {
+  const code = (course.codes && course.codes[type]) || '';
+  const all = await noteIndex();
+  if (code) {
+    const hits = all.filter(n => n.syllabus.includes(code));
+    if (hits.length) return { notes: sortNotes(hits), source: 'code', code };
+  }
   const n = course.notes;
-  if (!n || !n.repo || !n.subject || !NOTES_FOLDERS[n.repo]) return [];
-  const key = `${n.repo}/${n.subject}`;
-  if (!cache.notes.has(key)) cache.notes.set(key, await listNoteIds(n.repo, NOTES_FOLDERS[n.repo](n.subject)));
-  return cache.notes.get(key);
+  if (n && n.repo && n.subject && NOTES_FOLDERS[n.repo]) {
+    const key = `${n.repo}/${n.subject}`;
+    if (!cache.notes.has(key)) cache.notes.set(key, await listNoteIds(n.repo, NOTES_FOLDERS[n.repo](n.subject)));
+    const byId = new Map(all.map(x => [x.id, x]));
+    const notes = cache.notes.get(key).map(id => byId.get(id) || { id, title: '', unit: 0 });
+    if (notes.length) return { notes: sortNotes(notes), source: 'folder', code };
+  }
+  return { notes: [], source: 'none', code };
 }
 
 export function usedTopics(rec) {

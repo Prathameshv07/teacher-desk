@@ -1,10 +1,10 @@
 // "Classes" tab: settings (prof name, college header, threshold) and the
 // list of courses in courses.json (roll lists, practical batches, notes link).
 
-import { h, clear, msg, lockedNotice } from './ui.js?v=202611280435';
-import { isUnlocked } from './vault.js?v=202611280435';
-import { loadCourses, saveCourses } from './store.js?v=202611280435';
-import { parseRolls, formatRolls, slug } from './csv.js?v=202611280435';
+import { h, clear, msg, lockedNotice } from './ui.js?v=202611281201';
+import { isUnlocked } from './vault.js?v=202611281201';
+import { loadCourses, saveCourses } from './store.js?v=202611281201';
+import { parseRolls, formatRolls, slug } from './csv.js?v=202611281201';
 
 const panel = () => document.getElementById('classes-body');
 
@@ -39,6 +39,8 @@ function courseForm(data, existing, done) {
       h('option', { value: 'class-notes', selected: c.notes?.repo === 'class-notes' }, 'class-notes'),
       h('option', { value: 'ai-ds-notes', selected: c.notes?.repo === 'ai-ds-notes' }, 'ai-ds-notes')),
     nsub: h('input', { value: c.notes?.subject || '', placeholder: 'digital-electronics', spellcheck: 'false' }),
+    codeT: h('input', { value: c.codes?.T || '', placeholder: 'UITIV-005', spellcheck: 'false', autocapitalize: 'characters' }),
+    codeP: h('input', { value: c.codes?.P || '', placeholder: 'UITIV-006', spellcheck: 'false', autocapitalize: 'characters' }),
   };
   f.batches.value = batchesToText(c.batches);
   const status = h('p', { class: 'msg' });
@@ -58,6 +60,7 @@ function courseForm(data, existing, done) {
         rolls: formatRolls(rollList), practical: f.practical.checked,
         batches: f.practical.checked ? textToBatches(f.batches.value) : {},
         notes: { repo: f.nrepo.value, subject: slug(f.nsub.value) },
+        codes: { T: f.codeT.value.trim().toUpperCase(), P: f.practical.checked ? f.codeP.value.trim().toUpperCase() : '' },
       };
       const courses = existing ? data.courses.map(x => x.id === id ? course : x) : [...data.courses, course];
       msg(status, 'Saving…', 'warn');
@@ -73,7 +76,9 @@ function courseForm(data, existing, done) {
     row('Roll numbers', f.rolls, 'Ranges and gaps allowed: 1-40, 42-73. Roll numbers only, never names.'),
     h('label', { class: 'check' }, f.practical, ' Has practicals'),
     row('Practical batches', f.batches, 'One per line. Leave empty if the whole class does practicals together.'),
-    row('Notes repo', f.nrepo), row('Notes subject folder', f.nsub, 'For topic suggestions, e.g. digital-electronics'),
+    row('Theory course code', f.codeT, 'Topics are suggested from notes tagged with this code.'),
+    row('Practical course code', f.codeP, 'Only if the class has practicals.'),
+    row('Notes repo (fallback)', f.nrepo), row('Notes subject folder (fallback)', f.nsub, 'Used only when no note carries the course code, e.g. digital-electronics'),
     row('Class ID', f.id, existing ? 'Fixed: it is the folder name in teacher-desk-data.' : 'Leave blank to use the suggestion.'),
     h('div', { class: 'row' }, h('button', { type: 'submit', class: 'primary' }, 'Save class'),
       h('button', { type: 'button', class: 'link', onclick: done }, 'Cancel')),
@@ -129,7 +134,7 @@ export async function renderClasses(force = false) {
         h('strong', {}, `${c.class}${c.div ? ' ' + c.div : ''} · ${c.subject}`),
         h('button', { type: 'button', class: 'link', onclick: () => clear(p).append(courseForm(data, c, back)) }, 'Edit')),
       h('p', { class: 'hint' }, `Sem ${c.sem || '—'} · ${n} students (${c.rolls})${c.practical ? ' · practicals' + (Object.keys(c.batches || {}).length ? ' in batches ' + Object.keys(c.batches).join(', ') : '') : ''}`),
-      h('p', { class: 'hint mono' }, c.id)));
+      h('p', { class: 'hint mono' }, [c.id, c.codes?.T, c.codes?.P].filter(Boolean).join(' · '))));
   });
   p.append(h('button', { type: 'button', class: 'primary', onclick: () => clear(p).append(courseForm(data, null, back)) }, '+ Add a class'));
 }

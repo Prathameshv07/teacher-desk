@@ -2,8 +2,8 @@
 // Talks only to api.github.com. The token goes in the Authorization header,
 // never in a URL, and error messages never include it.
 
-import { DATA_REPO } from './config.js?v=202611280435';
-import { getToken, lock } from './vault.js?v=202611280435';
+import { DATA_REPO } from './config.js?v=202611281201';
+import { getToken, lock } from './vault.js?v=202611281201';
 
 const API = 'https://api.github.com';
 
@@ -156,9 +156,34 @@ export async function listNoteIds(repo, folder) {
   const data = await res.json();
   if (!Array.isArray(data)) return [];
   return data
-    .filter(f => f.type === 'file' && f.name.endsWith('.md') && !/^(index|readme)\.md$/i.test(f.name))
+    .filter(f => f.type === 'file' && f.name.endsWith('.md') && !f.name.startsWith('_') && !/^(index|readme)\.md$/i.test(f.name))
     .map(f => f.name.slice(0, -3))
     .sort();
+}
+
+/** GraphQL query (used to read many public notes in one request). */
+export async function graphql(query, variables) {
+  const res = await call('POST', '/graphql', { query, variables });
+  if (!res.ok) throw new DeskError(friendly(res.status), res.status);
+  const data = await res.json();
+  if (data.errors && !data.data) throw new DeskError('GitHub could not read the notes.', 0);
+  return data.data;
+}
+
+/** REST fallback: all file paths under a folder of a public repo. */
+export async function listTree(repo, prefix) {
+  const res = await call('GET', `/repos/${DATA_REPO.owner}/${encodeURIComponent(repo)}/git/trees/HEAD?recursive=1`);
+  if (!res.ok) throw new DeskError(friendly(res.status), res.status);
+  const data = await res.json();
+  return (data.tree || []).filter(e => e.type === 'blob' && e.path.startsWith(prefix)).map(e => e.path);
+}
+
+/** REST fallback: read one file of a public repo. */
+export async function readPublic(repo, path) {
+  const res = await call('GET', `/repos/${DATA_REPO.owner}/${encodeURIComponent(repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`);
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.content ? fromB64(data.content) : null;
 }
 
 // Exported for tests only.

@@ -2,13 +2,13 @@
 // remarks, saved as ONE commit. A failed save stays on screen with Retry;
 // nothing is written to the device.
 
-import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202611280435';
-import { isUnlocked } from './vault.js?v=202611280435';
+import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202611281201';
+import { isUnlocked } from './vault.js?v=202611281201';
 import {
   loadCourses, loadCourse, saveLecture, rollsFor, nextLectureNo, lectureLabel,
   noteTopics, usedTopics, sameSlot,
-} from './store.js?v=202611280435';
-import { todayISO, splitList } from './csv.js?v=202611280435';
+} from './store.js?v=202611281201';
+import { todayISO, splitList } from './csv.js?v=202611281201';
 
 const panel = () => document.getElementById('today-body');
 
@@ -87,26 +87,35 @@ async function draw(data) {
     } }, String(n))));
   updateCounter();
 
-  // --- topics ---
-  let suggestions = [];
-  const topicNote = h('p', { class: 'hint' });
-  try {
-    suggestions = await noteTopics(course);
-    if (!suggestions.length) topicNote.textContent = course.notes?.repo ? 'No notes found for this subject yet. Type topics below.' : 'No notes repo set for this class (Classes tab). Type topics below.';
-  } catch { topicNote.textContent = 'Could not load notes topics. Type topics below.'; }
+  // --- topics (loaded in the background, so the roll grid shows at once) ---
   const used = usedTopics(rec);
-  const all = [...new Set([...suggestions, ...used, ...st.topics])];
+  const titles = new Map();
+  const topicNote = h('p', { class: 'hint' }, 'Loading topics from your notes…');
+  const label = t => titles.get(t) || prettyTopic(t);
+  let all = [...new Set([...used, ...st.topics])];
   const chips = h('div', { class: 'chips' });
-  const filter = h('input', { type: 'search', placeholder: 'Filter topics…', class: all.length > 12 ? '' : 'hidden-el' });
+  const filter = h('input', { type: 'search', placeholder: 'Filter topics…', class: 'hidden-el' });
   const drawChips = () => {
+    filter.className = all.length > 12 ? '' : 'hidden-el';
     const q = filter.value.toLowerCase();
-    clear(chips).append(...all.filter(t => !q || t.includes(q) || st.topics.has(t)).map(t => h('button', {
+    clear(chips).append(...all.filter(t => !q || t.includes(q) || label(t).toLowerCase().includes(q) || st.topics.has(t)).map(t => h('button', {
       type: 'button', class: st.topics.has(t) ? 'chip on' : 'chip', title: t,
       onclick: () => { if (st.topics.has(t)) st.topics.delete(t); else st.topics.add(t); markDirty(); drawChips(); } },
-      prettyTopic(t))));
+      label(t))));
   };
   filter.addEventListener('input', drawChips);
   drawChips();
+  const myState = st;
+  noteTopics(course, st.type).then(r => {
+    if (st !== myState) return;                       // screen changed meanwhile
+    r.notes.forEach(n => { if (n.title) titles.set(n.id, n.unit ? `U${n.unit} · ${n.title}` : n.title); });
+    all = [...new Set([...r.notes.map(n => n.id), ...used, ...st.topics])];
+    topicNote.textContent =
+      r.source === 'code' ? `${r.notes.length} notes for ${r.code}.` :
+      r.source === 'folder' ? `${r.notes.length} notes from the ${course.notes.subject} folder${r.code ? ` (none tagged ${r.code} yet)` : ''}.` :
+      'No notes found for this class yet. Type topics below.';
+    drawChips();
+  }).catch(() => { topicNote.textContent = 'Could not load topics from the notes. Type topics below.'; });
   const extra = h('input', { value: st.extra, placeholder: 'Other topics, comma-separated', oninput: e => { st.extra = e.target.value; markDirty(); } });
   const remarks = h('textarea', { rows: 2, placeholder: 'Remarks (optional)', oninput: e => { st.remarks = e.target.value; markDirty(); } });
   remarks.value = st.remarks;
