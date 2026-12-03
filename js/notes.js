@@ -3,8 +3,8 @@
 // One GraphQL request per repo; REST fallback if GraphQL is refused.
 // Held in memory for the session only.
 
-import { graphql, listTree, readPublic } from './github.js?v=202611281207';
-import { DATA_REPO } from './config.js?v=202611281207';
+import { graphql, listTree, readPublic } from './github.js?v=202612031938';
+import { DATA_REPO } from './config.js?v=202612031938';
 
 export const NOTE_REPOS = {
   'ai-ds-notes': 'content/concepts',   // content/concepts/<subject>/<id>.md

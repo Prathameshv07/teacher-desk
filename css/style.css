@@ -232,3 +232,15 @@ table.att td.left { text-align: left; white-space: normal; }
 .boot-fail p { margin: 0 0 0.5rem; }
 
 .class-head { margin: 1rem 0 0.4rem; font-size: 0.95rem; color: var(--accent); }
+
+/* attendance tools (decision 26) */
+.roll.present { background: #e6f4ea; border-color: #1a7f37; color: #1a7f37; font-weight: 700; }
+.roll.hit { outline: 3px solid #9a6700; outline-offset: 2px; }
+.att-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+button.tool { padding: 0.45rem 0.75rem; border: 1px solid var(--line); background: #fff; font-size: 0.9rem; }
+button.tool:disabled { opacity: 0.45; cursor: default; }
+.roll-search { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); width: 100%; margin: 0.25rem 0 0.5rem; }
+.search-msg:empty { display: none; }
+.review { border-top: 2px solid var(--accent); margin-top: 1rem; padding-top: 0.5rem; }
+.review-class { margin: 0.5rem 0; }
+.review-abs { color: #b42318; font-weight: 600; margin: 0.2rem 0; }

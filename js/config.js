@@ -10,4 +10,4 @@ export const EXPIRY_WARN_DAYS = 14;    // show a warning this close to token exp
 export const PBKDF2_ITERATIONS = 600000;
 export const MIN_PASSPHRASE_LENGTH = 8;
 export const VAULT_KEY = 'teacher-desk.vault.v1';
-export const VERSION = '202611281207';   // set by tools/bump-version.sh
+export const VERSION = '202612031938';   // set by tools/bump-version.sh
