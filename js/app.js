@@ -2,18 +2,20 @@
 // Static page: no server, no AI calls. Private data is read from the owner's
 // teacher-desk-data repo (token login) and never stored by this site.
 
-import { initAccess } from './access-ui.js?v=202612031938';
-import { renderToday } from './today.js?v=202612031938';
-import { renderAttendance } from './attendance.js?v=202612031938';
-import { renderClasses } from './classes.js?v=202612031938';
-import { VERSION } from './config.js?v=202612031938';
-import { renderLogbook } from './logbook.js?v=202612031938';
+import { initAccess } from './access-ui.js?v=202612201830';
+import { renderToday } from './today.js?v=202612201830';
+import { renderAttendance } from './attendance.js?v=202612201830';
+import { renderClasses } from './classes.js?v=202612201830';
+import { VERSION } from './config.js?v=202612201830';
+import { renderPapers } from './papers.js?v=202612201830';
+import { renderLogbook } from './logbook.js?v=202612201830';
 
 const RENDER = {
   today: renderToday,
   attendance: renderAttendance,
   classes: renderClasses,
   logbook: renderLogbook,
+  papers: renderPapers,
 };
 const DEFAULT_TAB = 'today';
 let current = DEFAULT_TAB;

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com https://prathameshv07.github.io; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Teacher's Desk</title>
-  <link rel="stylesheet" href="css/style.css?v=202612031938">
+  <link rel="stylesheet" href="css/style.css?v=202612201830">
 </head>
 <body>
   <header class="top">
@@ -81,7 +81,7 @@
 
     <section id="papers" class="panel" role="tabpanel">
       <h2>Question papers</h2>
-      <p class="placeholder">Coming next: class-test papers and answer keys from the notes (4 ⭐ + 2 per section, sets A–D).</p>
+      <div id="papers-body"></div>
     </section>
 
     <section id="logbook" class="panel" role="tabpanel">
@@ -106,7 +106,7 @@
 
   <div id="print-area" aria-hidden="true"></div>
 
-  <script src="js/boot-check.js?v=202612031938"></script>
-  <script type="module" src="js/app.js?v=202612031938"></script>
+  <script src="js/boot-check.js?v=202612201830"></script>
+  <script type="module" src="js/app.js?v=202612201830"></script>
 </body>
 </html>

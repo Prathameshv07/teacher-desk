@@ -244,3 +244,15 @@ button.tool:disabled { opacity: 0.45; cursor: default; }
 .review { border-top: 2px solid var(--accent); margin-top: 1rem; padding-top: 0.5rem; }
 .review-class { margin: 0.5rem 0; }
 .review-abs { color: #b42318; font-weight: 600; margin: 0.2rem 0; }
+
+/* papers: question pool (stage 1) */
+table.pool td.warn-cell { color: #9a6700; font-weight: 600; }
+.unit { border-bottom: 1px solid var(--line); padding: 0.3rem 0; }
+.unit-head { width: 100%; text-align: left; background: none; border: none; padding: 0.6rem 0; font-weight: 600; color: var(--accent); }
+.note-head { margin: 0.7rem 0 0.2rem; font-weight: 600; font-size: 0.92rem; }
+.q-btn { display: flex; gap: 0.5rem; width: 100%; text-align: left; background: none; border: none; padding: 0.35rem 0; font-size: 0.92rem; }
+.star { width: 1.3rem; flex: none; color: var(--muted); text-align: center; }
+.answer { margin: 0.2rem 0 0.6rem 1.8rem; font-size: 0.9rem; }
+.skeleton { margin: 0.3rem 0; padding-left: 1.3rem; }
+.answer-text { white-space: pre-wrap; font: inherit; font-size: 0.88rem; background: #f3f4f6; padding: 0.6rem; border-radius: var(--radius); }
+.drafts { margin: 0.5rem 0; }

@@ -1,10 +1,10 @@
 // "Logbook" tab: read-only list of what was taught, per class.
 // Entries are made on the "Today" screen. The college print format comes later (HOD).
 
-import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202612031938';
-import { isUnlocked } from './vault.js?v=202612031938';
-import { loadCourses, loadCourse } from './store.js?v=202612031938';
-import { splitList } from './csv.js?v=202612031938';
+import { h, clear, lockedNotice, prettyTopic } from './ui.js?v=202612201830';
+import { isUnlocked } from './vault.js?v=202612201830';
+import { loadCourses, loadCourse } from './store.js?v=202612201830';
+import { splitList } from './csv.js?v=202612201830';
 
 let courseId = null;
 const panel = () => document.getElementById('logbook-body');

@@ -1,10 +1,10 @@
 // "Attendance" tab: month view, register print (A4 landscape, college layout,
 // 25 roll rows per page) and summary print (% per roll, defaulters).
 
-import { h, clear, lockedNotice } from './ui.js?v=202612031938';
-import { isUnlocked } from './vault.js?v=202612031938';
-import { loadCourses, loadCourse, rollsFor, attRows, stats } from './store.js?v=202612031938';
-import { splitList } from './csv.js?v=202612031938';
+import { h, clear, lockedNotice } from './ui.js?v=202612201830';
+import { isUnlocked } from './vault.js?v=202612201830';
+import { loadCourses, loadCourse, rollsFor, attRows, stats } from './store.js?v=202612201830';
+import { splitList } from './csv.js?v=202612201830';
 
 const ROWS_PER_PAGE = 25;
 const DATES_PER_PAGE = 20;
